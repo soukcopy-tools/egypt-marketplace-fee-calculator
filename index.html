@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حاسبة رسوم أمازون مصر ونون وجوميا | Egypt Marketplace Fee Calculator</title>
+<meta name="description" content="حاسبة تقديرية لرسوم البيع على أمازون مصر ونون وجوميا بنسب قابلة للتعديل لحساب الصافي والربح. Estimated Egypt marketplace fee calculator for Amazon Egypt, Noon and Jumia with editable rates.">
+<meta name="keywords" content="رسوم أمازون مصر, رسوم نون, رسوم جوميا, عمولة البيع, حاسبة رسوم, amazon egypt fees, noon fees, jumia fees, marketplace fee calculator">
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,Tahoma,Arial,sans-serif;margin:0;background:#f4f6f8;color:#17202a;line-height:1.7}
+main{max-width:900px;margin:0 auto;padding:24px 16px 48px}h1{font-size:1.6rem;margin:.2em 0}.sub,.note{color:#556}.note{font-size:.92rem}
+.card{background:#fff;border:1px solid #dde3e8;border-radius:14px;padding:20px;margin-top:16px}
+label{display:block;font-weight:600;margin-top:12px}input{width:100%;padding:9px;border:1px solid #c9d2da;border-radius:8px;font:inherit;margin-top:4px}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}@media(max-width:640px){.row{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.plat h2{margin:.1em 0;font-size:1.15rem}.res{background:#f0f7f2;border:1px dashed #2e7d4f;border-radius:8px;padding:12px;margin-top:14px}
+.res b{font-size:1.05rem}.neg{color:#b00020}.warn{background:#fff7e6;border:1px solid #e6c87a;border-radius:10px;padding:12px 16px;margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+<h1>حاسبة رسوم البيع: أمازون مصر / نون / جوميا</h1>
+<p class="sub">قدّر الصافي والربح على كل منصة قبل ما تسعّر منتجك. النسب اللي تحت أمثلة قابلة للتعديل — عدّلها حسب فئة منتجك واتفاقك مع المنصة.</p>
+<div class="warn"><strong>تنبيه مهم:</strong> دي حاسبة تقديرية، والنسب الافتراضية مجرد أمثلة للتوضيح مش نسب رسمية ثابتة. رسوم كل منصة بتختلف حسب الفئة ونوع الحساب والخدمات، وبتتغير مع الوقت. راجع جدول رسوم المنصة الرسمي وحط النسب بتاعتك في الخانات قبل ما تعتمد على النتيجة.</div>
+<div class="card">
+<div class="row">
+<div><label for="price">سعر البيع للعميل (جنيه)</label><input id="price" type="number" min="0" step="any" value="500"></div>
+<div><label for="cost">تكلفة المنتج عليك (جنيه)</label><input id="cost" type="number" min="0" step="any" value="250"></div>
+<div><label for="qty">عدد القطع في الطلب</label><input id="qty" type="number" min="1" step="1" value="1"></div>
+</div>
+</div>
+<div class="grid" id="platforms"></div>
+<p class="note">طريقة الحساب لكل منصة: إجمالي البيع = سعر البيع × الكمية. العمولة = إجمالي البيع × نسبة العمولة. إجمالي الرسوم = العمولة + الرسوم الثابتة + الشحن اللي عليك. الصافي المستلم = إجمالي البيع − إجمالي الرسوم. الربح التقديري = الصافي − (تكلفة المنتج × الكمية). الحساب لا يشمل ضريبة القيمة المضافة على الرسوم ولا المرتجعات ولا الإعلانات إلا لو ضفتها ضمن الرسوم الثابتة أو الشحن.</p>
+</main>
+<script>
+"use strict";
+var PLATFORMS=[
+  {id:"amazon",name:"أمازون مصر",commission:10,fixed:0,shipping:0},
+  {id:"noon",name:"نون",commission:12,fixed:0,shipping:0},
+  {id:"jumia",name:"جوميا",commission:12,fixed:0,shipping:0}
+];
+function calcFees(price,cost,qty,commissionPct,fixed,shipping){
+  var gross=price*qty;
+  var commission=gross*(commissionPct/100);
+  var fees=commission+fixed+shipping;
+  var net=gross-fees;
+  var profit=net-(cost*qty);
+  return {gross:gross,commission:commission,fees:fees,net:net,profit:profit,
+          margin:gross>0?(profit/gross*100):0};
+}
+function fmt(n){return n.toLocaleString("ar-EG",{maximumFractionDigits:2})+" جنيه";}
+function num(id){var v=parseFloat(document.getElementById(id).value);return isNaN(v)?0:v;}
+function buildCards(){
+  var wrap=document.getElementById("platforms");
+  PLATFORMS.forEach(function(p){
+    var div=document.createElement("div");div.className="card plat";
+    div.innerHTML="<h2>"+p.name+"</h2>"+
+      '<label>نسبة العمولة % (قابلة للتعديل)<input type="number" min="0" step="any" id="'+p.id+'-commission" value="'+p.commission+'"></label>'+
+      '<label>رسوم ثابتة للطلب (جنيه)<input type="number" min="0" step="any" id="'+p.id+'-fixed" value="'+p.fixed+'"></label>'+
+      '<label>شحن/توصيل عليك (جنيه)<input type="number" min="0" step="any" id="'+p.id+'-shipping" value="'+p.shipping+'"></label>'+
+      '<div class="res" id="'+p.id+'-res"></div>';
+    wrap.appendChild(div);
+  });
+}
+function update(){
+  var price=num("price"),cost=num("cost"),qty=Math.max(1,num("qty")||1);
+  PLATFORMS.forEach(function(p){
+    var r=calcFees(price,cost,qty,num(p.id+"-commission"),num(p.id+"-fixed"),num(p.id+"-shipping"));
+    document.getElementById(p.id+"-res").innerHTML=
+      "إجمالي البيع: <b>"+fmt(r.gross)+"</b><br>"+
+      "العمولة: "+fmt(r.commission)+"<br>"+
+      "إجمالي الرسوم: "+fmt(r.fees)+"<br>"+
+      "الصافي المستلم: <b>"+fmt(r.net)+"</b><br>"+
+      'الربح التقديري: <b class="'+(r.profit<0?"neg":"")+'">'+fmt(r.profit)+"</b>"+
+      " ("+r.margin.toFixed(1)+"% من البيع)";
+  });
+}
+buildCards();
+document.querySelectorAll("input").forEach(function(el){el.addEventListener("input",update);});
+update();
+</script>
+</body>
+</html>
